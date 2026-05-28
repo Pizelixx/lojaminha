@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO-LUXE // High Streetwear & Luxury</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0a0a0c;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .font-sync {
+            font-family: 'Syncopate', sans-serif;
+        }
+        .neon-text-blue {
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.3);
+        }
+        .neon-border-blue:focus, .neon-border-blue.active {
+            border-color: #00e5ff;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+        .glass-panel {
+            background: rgba(15, 15, 20, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0c; }
+        ::-webkit-scrollbar-thumb { background: #1f1f2e; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00e5ff; }
+        
+        #custom-cursor {
+            width: 8px; height: 8px; background: #00e5ff; border-radius: 50%;
+            position: fixed; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s;
+        }
+        #custom-cursor-follower {
+            width: 32px; height: 32px; border: 1px solid rgba(0, 229, 255, 0.4);
+            border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%); transition: transform 0.08s ease-out;
+        }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#00e5ff] selection:text-black">
+
+    <div id="loader" class="fixed inset-0 bg-[#050507] z-[10000] flex flex-col justify-center items-center">
+        <div class="mb-4 overflow-hidden">
+            <h1 class="font-sync text-4xl md:text-6xl tracking-[0.5em] text-white opacity-0" id="loader-logo">
+                NEO<span class="text-[#00e5ff] neon-text-blue">-</span>LUXE
+            </h1>
+        </div>
+        <div class="w-48 h-[2px] bg-white/10 relative overflow-hidden">
+            <div id="loader-bar" class="absolute top-0 left-0 h-full w-0 bg-[#00e5ff] shadow-[0_0_10px_#00e5ff]"></div>
+        </div>
+    </div>
+
+    <div id="custom-cursor"></div>
+    <div id="custom-cursor-follower"></div>
+
+    <nav class="fixed top-0 left-0 w-full z-50 glass-panel border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="#" onclick="switchPage('home')" class="font-sync text-xl tracking-[0.3em] text-white hover:opacity-80 transition">
+                NEO<span class="text-[#00e5ff]">.</span>L
+            </a>
+            <div class="hidden md:flex items-center space-x-12 font-medium text-xs tracking-[0.2em] uppercase">
+                <a href="#" onclick="switchPage('home')" class="hover:text-[#00e5ff] transition">Home</a>
+                <a href="#" onclick="switchPage('loja')" class="hover:text-[#00e5ff] transition">Coleções</a>
+                <a href="#" onclick="switchPage('loja')" class="hover:text-[#00e5ff] transition">Loja</a>
+                <a href="#suporte-section" class="hover:text-[#00e5ff] transition">Suporte / Contato</a>
+            </div>
+            <div class="flex items-center space-x-6 text-sm">
+                <button onclick="switchPage('loja')" class="hover:text-[#00e5ff] transition"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button onclick="toggleCart()" class="hover:text-[#00e5ff] relative transition">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-[#00e5ff] text-black text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="page-home" class="page-section active pt-20">
+        <section class="relative h-[90vh] flex items-center justify-center overflow-hidden border-b border-white/5">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center opacity-30 scale-105" id="hero-bg"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-transparent to-transparent"></div>
+            <div class="relative z-10 text-center px-4 max-w-4xl">
+                <span class="text-[#00e5ff] text-xs font-bold tracking-[0.4em] uppercase block mb-4 animate-pulse">Dropping Now // FW26</span>
+                <h2 class="font-sync text-5xl md:text-8xl tracking-tighter uppercase font-extrabold leading-none mb-6">
+                    FUTURE <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-400 to-[#00e5ff] neon-text-blue">COUTURE</span>
+                </h2>
+                <button onclick="switchPage('loja')" class="px-8 py-4 bg-white text-black font-semibold text-xs tracking-[0.2em] uppercase hover:bg-[#00e5ff] hover:text-black transition-all duration-500">
+                    Explorar Catálogo
+                </button>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-6 py-24">
+            <h3 class="font-sync text-2xl uppercase tracking-tight mb-12">Produtos em Destaque</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="featured-products-grid"></div>
+        </section>
+    </main>
+
+    <main id="page-loja" class="page-section pt-32 pb-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="font-sync text-3xl uppercase tracking-tighter mb-12">Catálogo <span class="text-[#00e5ff]">Digital</span></h2>
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <aside class="space-y-8 glass-panel p-6 rounded-none border border-white/5 h-fit">
+                    <div>
+                        <h4 class="text-xs uppercase tracking-[0.2em] font-bold text-[#00e5ff] mb-4">Filtrar por Categoria</h4>
+                        <div class="space-y-2 text-sm text-white/70">
+                            <label class="flex items-center space-x-3 cursor-pointer hover:text-white"><input type="checkbox" checked class="accent-[#00e5ff]"> <span>All Products</span></label>
+                        </div>
+                    </div>
+                </aside>
+                <div class="lg:col-span-3">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="catalog-grid"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="page-produto" class="page-section pt-32 pb-24">
+        <div class="max-w-7xl mx-auto px-6" id="product-detail-container">
+            </div>
+    </main>
+
+    <main id="page-checkout" class="page-section pt-32 pb-24">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="font-sync text-2xl uppercase tracking-tight mb-8 text-center">Secure <span class="text-[#00e5ff]">Checkout</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <div class="glass-panel p-6 border border-white/5">
+                        <h3 class="text-sm font-bold uppercase tracking-[0.2em] mb-4 text-[#00e5ff]"><i class="fa-solid fa-truck fast mr-2"></i> 1. Endereço de Entrega</h3>
+                        <p class="text-[11px] text-white/50 mb-4">Envios a partir de: Av. João Bernardino de Seixas Ribeiro, S.J. Rio Preto - SP</p>
+                        
+                        <div class="space-y-3">
+                            <input type="text" id="ship-street" placeholder="Endereço / Rua / Av." class="w-full bg-black/50 border border-white/10 px-4 py-3 text-sm focus:outline-none neon-border-blue text-white">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="ship-number" placeholder="Número" class="w-full bg-black/50 border border-white/10 px-4 py-3 text-sm focus:outline-none neon-border-blue text-white">
+                                <input type="text" id="ship-bairro" placeholder="Bairro" class="w-full bg-black/50 border border-white/10 px-4 py-3 text-sm focus:outline-none neon-border-blue text-white">
+                            </div>
+                            <input type="text" id="ship-comp" placeholder="Complemento (Opcional)" class="w-full bg-black/50 border border-white/10 px-4 py-3 text-sm focus:outline-none neon-border-blue text-white">
+                            <button onclick="calculateShipping()" class="w-full bg-[#00e5ff] text-black text-xs font-bold tracking-widest uppercase py-3 hover:bg-white transition-all">Calcular Frete por KM</button>
+                        </div>
+                        
+                        <div id="shipping-result" class="mt-4 p-4 bg-black/40 border border-white/5 hidden space-y-2">
+                            <div class="flex justify-between text-xs"><span class="text-white/60">Distância Calculada:</span> <span class="text-[#00e5ff] font-bold" id="route-km">0 km</span></div>
+                            <div class="flex justify-between text-xs"><span class="text-white/60">Tempo Estimado:</span> <span class="text-white font-bold" id="route-time">--</span></div>
+                            <div class="flex justify-between text-sm font-bold border-t border-white/10 pt-2"><span class="text-white">Valor Frete:</span> <span class="text-[#00e5ff]" id="route-price">R$ 0,00</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="glass-panel p-6 border border-white/5">
+                        <h3 class="text-sm font-bold uppercase tracking-[0.2em] mb-4 text-[#00e5ff]"><i class="fa-solid fa-credit-card mr-2"></i> 2. Forma de Pagamento</h3>
+                        <div class="grid grid-cols-3 gap-2 mb-6 text-[10px] tracking-wider uppercase font-bold text-center">
+                            <button onclick="selectPayment('credito')" id="btn-pay-credito" class="py-2 border border-[#00e5ff] text-[#00e5ff]">Crédito</button>
+                            <button onclick="selectPayment('debito')" id="btn-pay-debito" class="py-2 border border-white/10 text-white/60">Débito</button>
+                            <button onclick="selectPayment('pix')" id="btn-pay-pix" class="py-2 border border-white/10 text-white/60">PIX</button>
+                        </div>
+
+                        <div id="pay-card-form" class="space-y-3">
+                            <input type="text" placeholder="Número do Cartão" class="w-full bg-black/50 border border-white/10 px-4 py-3 text-sm focus:outline-none">
+                            <div id="installments-box" class="p-3 bg-black/60 border border-white/5 rounded text-xs text-[#00e5ff] font-bold">
+                                Selecione um produto para simular parcelas...
+                            </div>
+                            <button onclick="triggerPaymentAnimation('Cartão')" class="w-full bg-white text-black text-xs font-bold tracking-widest uppercase py-4 mt-4 hover:bg-[#00e5ff] transition-all">Finalizar Pedido</button>
+                        </div>
+
+                        <div id="pay-pix-form" class="hidden text-center space-y-4 py-2">
+                            <p class="text-xs text-white/70">Escaneie com o app do seu Banco para pagar instantaneamente:</p>
+                            <div class="flex justify-center bg-white p-3 w-44 h-44 mx-auto rounded" id="pix-qrcode-container"></div>
+                            
+                            <div class="bg-black/60 p-3 border border-white/5 rounded text-xs">
+                                <span class="text-white/40 block text-[9px] uppercase tracking-widest mb-1">Chave Copia e Cola</span>
+                                <span class="font-mono text-[#00e5ff] block select-all">17992109948</span>
+                            </div>
+                            <button onclick="triggerPaymentAnimation('PIX')" class="w-full bg-[#00e5ff] text-black text-xs font-bold tracking-widest uppercase py-4 hover:bg-white transition-all">Já efetuei o pagamento PIX</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="sidebar-cart" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-[#0c0c0e] z-[100] translate-x-full border-l border-white/5 flex flex-col justify-between p-6 transition-transform duration-500">
+        <div>
+            <div class="flex justify-between items-center pb-6 border-b border-white/5">
+                <h3 class="font-sync text-sm tracking-widest uppercase">Seu Carrinho</h3>
+                <button onclick="toggleCart()" class="text-white/60 hover:text-[#00e5ff]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cart-items-list" class="py-4 space-y-4 overflow-y-auto max-h-[60vh]"></div>
+        </div>
+        <div class="border-t border-white/5 pt-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <span class="text-xs uppercase tracking-widest text-white/60">Subtotal:</span>
+                <span id="cart-total-price" class="text-lg font-bold font-mono text-[#00e5ff]">R$ 0,00</span>
+            </div>
+            <button onclick="goToCheckout()" class="w-full bg-white text-black text-xs font-bold tracking-widest uppercase py-4 text-center hover:bg-[#00e5ff] transition-all">Ir para Checkout</button>
+        </div>
+    </div>
+
+    <div id="payment-loading-overlay" class="fixed inset-0 bg-[#050507]/95 z-[20000] flex flex-col justify-center items-center hidden">
+        <div class="relative w-24 h-24 mb-6">
+            <div class="absolute inset-0 border-4 border-dashed border-[#00e5ff] rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center text-[#00e5ff]" id="payment-icon"></div>
+        </div>
+        <h3 class="font-sync text-lg tracking-widest uppercase mb-2" id="payment-status-title">Processando</h3>
+        <p class="text-xs tracking-widest text-white/50 uppercase max-w-xs text-center" id="payment-status-desc">Aguardando confirmação...</p>
+    </div>
+
+    <section id="suporte-section" class="border-t border-white/5 bg-[#0e0e12] py-20 relative z-10">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <span class="text-[#00e5ff] text-xs font-bold tracking-[0.3em] uppercase">Central de Atendimento</span>
+                <h3 class="font-sync text-2xl uppercase mt-2">Suporte & Concierge</h3>
+                <p class="text-white/50 text-xs tracking-wider mt-2">Fale diretamente com nossa mesa de atendimento exclusiva</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="glass-panel p-6 border border-white/5 flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Canais Diretos</h4>
+                        <div class="space-y-4 text-xs tracking-wide text-white/70">
+                            <p class="flex items-center"><i class="fa-solid fa-envelope text-[#00e5ff] mr-3 text-sm"></i> concierge@neoluxe-atelier.com</p>
+                            <p class="flex items-center"><i class="fa-solid fa-phone text-[#00e5ff] mr-3 text-sm"></i> +55 (17) 99210-9948</p>
+                            <p class="flex items-center"><i class="fa-solid fa-clock text-[#00e5ff] mr-3 text-sm"></i> Segunda a Domingo — 24H Global</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/5 text-[11px] text-white/40">
+                        Seu protocolo será autenticado sob criptografia ponta a ponta.
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <input type="text" placeholder="Seu Nome Completo" class="w-full bg-black/40 border border-white/10 px-4 py-3 text-xs focus:outline-none neon-border-blue text-white">
+                    <input type="email" placeholder="E-mail de Contato" class="w-full bg-black/40 border border-white/10 px-4 py-3 text-xs focus:outline-none neon-border-blue text-white">
+                    <textarea placeholder="Como nossa equipe de atendimento pode ajudar você?" rows="3" class="w-full bg-black/40 border border-white/10 px-4 py-3 text-xs focus:outline-none neon-border-blue text-white"></textarea>
+                    <button onclick="alert('Mensagem enviada com sucesso ao suporte premium!')" class="w-full bg-white text-black font-bold text-xs tracking-widest uppercase py-3 hover:bg-[#00e5ff] transition-all">Enviar Solicitação</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-black border-t border-white/5 py-8 text-center text-[10px] tracking-wider text-white/40 uppercase">
+        <p>&copy; 2026 NEO-LUXE Global S.J. Rio Preto. Ambiente Altamente Seguro.</p>
+    </footer>
+
+    <script>
+        const PRODUCTS = [
+            { id: 1, name: "CYBER WINDBREAKER X-1", price: 1450.00, category: "Outerwear", img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80", desc: "Corta vento tecnológico impermeável com detalhes refletores e fechos magnéticos." },
+            { id: 2, name: "NEO-GLITCH SNEAKERS V2", price: 3200.00, category: "Footwear", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80", desc: "Tênis moldado em alta fusão estrutural com amortecimento responsivo." },
+            { id: 3, name: "OFF-WHITE INDUSTRIAL HOODIE", price: 1890.00, category: "Outerwear", img: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=600&q=80", desc: "Moletom em algodão pesado escovado com estampas industriais clássicas." }
+        ];
+
+        let cart = [];
+        let qrCodeInstance = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            gsap.to("#loader-bar", {
+                width: "100%", duration: 1.2, ease: "power2.inOut",
+                onComplete: () => {
+                    gsap.to("#loader", { opacity: 0, duration: 0.4, display: "none" });
+                    gsap.fromTo("#loader-logo", { opacity: 0 }, { opacity: 1, duration: 0.5 });
+                }
+            });
+            renderProducts();
+            // Inicializa a instância do QR Code invisível no carregamento
+            qrCodeInstance = new QRCode(document.getElementById("pix-qrcode-container"), {
+                text: "00020126360014br.gov.pix011117992109948520400005303986540510.005802BR5908NEOLUXE6009RIO_PRETO62070503***6304ABCD",
+                width: 150, height: 150,
+                colorDark : "#0a0a0c", colorLight : "#ffffff"
+            });
+        });
+
+        // Custom Cursor Tracker
+        document.addEventListener('mousemove', (e) => {
+            gsap.to('#custom-cursor', { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to('#custom-cursor-follower', { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        function switchPage(pageId) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            gsap.to(".page-section", {
+                opacity: 0, y: 15, duration: 0.2,
+                onComplete: () => {
+                    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+                    const next = document.getElementById(`page-${pageId}`);
+                    next.classList.add('active');
+                    gsap.fromTo(next, { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.4 });
+                }
+            });
+        }
+
+        function renderProducts() {
+            let html = '';
+            PRODUCTS.forEach(p => {
+                html += `
+                    <div class="glass-panel group overflow-hidden border border-white/5 cursor-pointer" onclick="viewProduct(${p.id})">
+                        <div class="h-80 overflow-hidden relative">
+                            <img src="${p.img}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        </div>
+                        <div class="p-4 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-sync text-[11px] uppercase tracking-wider text-white group-hover:text-[#00e5ff] transition">${p.name}</h4>
+                                <p class="text-xs font-mono text-white/50 mt-1">R$ ${p.price.toFixed(2)}</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-white/40"></i>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('featured-products-grid').innerHTML = html;
+            document.getElementById('catalog-grid').innerHTML = html;
+        }
+
+        // --- CORREÇÃO DO SELETOR DE TAMANHO COM ANIMAÇÃO COMPLETA ---
+        function viewProduct(id) {
+            const p = PRODUCTS.find(prod => prod.id === id);
+            const container = document.getElementById('product-detail-container');
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="glass-panel p-4 flex items-center justify-center relative overflow-hidden">
+                        <img src="${p.img}" id="main-product-img" class="w-full max-h-[450px] object-cover rounded">
+                    </div>
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs text-[#00e5ff] font-bold uppercase tracking-[0.2em]">${p.category}</span>
+                            <h2 class="font-sync text-3xl uppercase tracking-tight mt-2 mb-4">${p.name}</h2>
+                            <p class="text-xl font-mono text-[#00e5ff] mb-4">R$ ${p.price.toFixed(2)}</p>
+                            <p class="text-white/60 text-sm mb-6">${p.desc}</p>
+                            
+                            <div class="mb-8">
+                                <h4 class="text-xs uppercase tracking-widest text-white/40 mb-3">Selecione o Tamanho</h4>
+                                <div class="flex space-x-3" id="size-selector-group">
+                                    <button onclick="selectSizeActive(this, 'P')" class="size-btn w-12 h-12 border border-white/10 text-xs font-bold transition-all hover:border-white">P</button>
+                                    <button onclick="selectSizeActive(this, 'M')" class="size-btn w-12 h-12 border border-white/10 text-xs font-bold transition-all hover:border-white">M</button>
+                                    <button onclick="selectSizeActive(this, 'G')" class="size-btn w-12 h-12 border border-white/10 text-xs font-bold transition-all hover:border-white">G</button>
+                                    <button onclick="selectSizeActive(this, 'XL')" class="size-btn w-12 h-12 border border-white/10 text-xs font-bold transition-all hover:border-white">XL</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="addToCart(${p.id})" class="w-full bg-white text-black text-xs font-bold tracking-widest uppercase py-4 hover:bg-[#00e5ff] transition-all">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            `;
+            switchPage('produto');
+        }
+
+        // Função responsável por fazer a animação premium de seleção do tamanho
+        function selectSizeActive(element, size) {
+            // Remove o estilo ativo de todos os botões de tamanho dentro do escopo
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                gsap.to(btn, { backgroundColor: "transparent", color: "#ffffff", borderColor: "rgba(255,255,255,0.1)", duration: 0.2 });
+            });
+
+            // Aplica a animação exclusiva com tonalidade cinza metálica/neon no botão selecionado
+            gsap.to(element, { 
+                backgroundColor: "#27272a", // Tonalidade cinza premium escuro
+                color: "#00e5ff",           // Texto com destaque azul neon
+                borderColor: "#00e5ff",     // Borda brilhante
+                scale: 1.05,
+                duration: 0.3,
+                ease: "power2.out"
+            });
+
+            // Efeito visual simulando a troca ou ajuste da peça na imagem principal
+            const img = document.getElementById('main-product-img');
+            gsap.fromTo(img, { filter: "blur(4px)", scale: 0.98 }, { filter: "blur(0px)", scale: 1, duration: 0.4 });
+        }
+
+        // --- CÁLCULO DE FRETE PREMIUM ATUALIZADO ---
+        function calculateShipping() {
+            const street = document.getElementById('ship-street').value;
+            const num = document.getElementById('ship-number').value;
+            const bairro = document.getElementById('ship-bairro').value;
+
+            if(!street || !num || !bairro) {
+                alert('Por favor, preencha Rua, Número e Bairro para calcular o frete estruturado.');
+                return;
+            }
+
+            const resultPanel = document.getElementById('shipping-result');
+            resultPanel.classList.remove('hidden');
+            gsap.fromTo(resultPanel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 });
+
+            // Simulação matemática baseada nos dados do formulário preenchido
+            const kmFicticio = Math.min(Math.max(((street.length + bairro.length) * 0.6), 2.5), 45);
+            let precoFrete = 10.00;
+
+            if (kmFicticio <= 5) precoFrete = 10.00;
+            else if (kmFicticio <= 10) precoFrete = 15.00;
+            else if (kmFicticio <= 20) precoFrete = 25.00;
+            else precoFrete = 25.00 + ((kmFicticio - 20) * 1.5);
+
+            document.getElementById('route-km').innerText = `${kmFicticio.toFixed(1)} km`;
+            document.getElementById('route-time').innerText = `${Math.ceil(kmFicticio * 1.8)} min`;
+            document.getElementById('route-price').innerText = `R$ ${precoFrete.toFixed(2)}`;
+        }
+
+        // Gerenciamento simples do Carrinho e Abas de Pagamento
+        function toggleCart() { document.getElementById('sidebar-cart').classList.toggle('translate-x-full'); }
+        function addToCart(id) { cart.push(PRODUCTS.find(p => p.id === id)); updateCartUI(); toggleCart(); }
+        function goToCheckout() { document.getElementById('sidebar-cart').classList.add('translate-x-full'); switchPage('checkout'); }
+        
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            let total = 0;
+            let html = '';
+            cart.forEach(item => {
+                total += item.price;
+                html += `<div class="flex justify-between items-center text-xs border-b border-white/5 pb-2"><span>${item.name}</span><span class="font-mono text-[#00e5ff]">R$ ${item.price.toFixed(2)}</span></div>`;
+            });
+            if(cart.length > 0) document.getElementById('cart-items-list').innerHTML = html;
+            document.getElementById('cart-total-price').innerText = `R$ ${total.toFixed(2)}`;
+            document.getElementById('installments-box').innerText = `10x de R$ ${(total/10).toFixed(2)} sem juros`;
+        }
+
+        function selectPayment(type) {
+            ['credito', 'debito', 'pix'].forEach(f => {
+                document.getElementById(`btn-pay-${f}`).className = (f === type) ? "py-2 border border-[#00e5ff] text-[#00e5ff]" : "py-2 border border-white/10 text-white/60";
+            });
+            document.getElementById('pay-card-form').style.display = (type === 'pix') ? 'none' : 'block';
+            document.getElementById('pay-pix-form').style.display = (type === 'pix') ? 'block' : 'none';
+        }
+
+        function triggerPaymentAnimation(method) {
+            const overlay = document.getElementById('payment-loading-overlay');
+            overlay.classList.remove('hidden');
+            document.getElementById('payment-status-title').innerText = "Processando Transação";
+            document.getElementById('payment-icon').innerHTML = `<i class="fa-solid fa-shield-halved animate-pulse text-2xl"></i>`;
+            
+            setTimeout(() => {
+                document.getElementById('payment-status-title').innerText = "PAGAMENTO CONFIRMADO";
+                document.getElementById('payment-icon').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i>`;
+                cart = []; updateCartUI();
+            }, 3000);
+
+            setTimeout(() => { overlay.classList.add('hidden'); switchPage('home'); }, 5500);
+        }
+    </script>
+</body>
+</html>
